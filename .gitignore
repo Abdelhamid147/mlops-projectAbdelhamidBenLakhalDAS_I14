@@ -1,0 +1,23 @@
+# Environnement virtuel
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Tests
+.pytest_cache/
+
+# Modèles et données générés
+*.joblib
+Churn_Modelling.csv
+
+# Prefect
+.prefect/
+
+# Configuration sensible
+.env
