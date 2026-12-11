@@ -21,3 +21,4 @@ Churn_Modelling.csv
 
 # Configuration sensible
 .env
+uvicorn.log
