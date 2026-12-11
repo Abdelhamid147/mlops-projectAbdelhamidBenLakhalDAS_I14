@@ -1,6 +1,7 @@
 from prefect import task, flow
 import subprocess
 import os
+import sys
 from model_pipeline import predict
 from model_pipeline import prepare_data
 from model_pipeline import train_model
@@ -104,6 +105,25 @@ def evaluate_model_task(model, x_test, y_test):
 def predict_task(x):
     return predict(x)
 
+@task
+def start_api_task():
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ],
+        check=True,
+    )
+
+@flow(name="api")
+def api_flow():
+    start_api_task()
 
 @flow(name="all")
 def all_flow():
@@ -116,7 +136,6 @@ def all_flow():
     model = train_model_task(x_train, y_train)
 
     save_model_task(model)
-
     evaluate_model_task(model, x_test, y_test)
 
 
@@ -128,11 +147,9 @@ def train_flow():
 
     save_model_task(model)
 
-
 @flow(name="install")
 def install_flow():
     install_dependencies()
-
 
 @flow(name="clean")
 def clean_flow():
@@ -195,6 +212,9 @@ if __name__ == "__main__":
 
     elif args.flow == "predict":
         predict_flow()
+    
+    elif args.flow == "api":
+        api_flow()
 
     else:
         print("Flow inconnu")

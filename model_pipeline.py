@@ -93,5 +93,10 @@ def load_model(model_path="model.joblib"):
 
 def predict(x):
     model = load_model()
-    predictions = model.predict(x)
+    scaler = joblib.load("scaler.joblib")
+
+    x_scaled = scaler.transform(x)
+
+    predictions = model.predict(x_scaled)
+
     return predictions
