@@ -82,8 +82,8 @@ def prepare_data_task():
 
 
 @task
-def train_model_task(x_train, y_train):
-    return train_model(x_train, y_train)
+def train_model_task(x_train, y_train, n_estimators=100):
+    return train_model(x_train, y_train, n_estimators)
 
 
 @task
@@ -97,8 +97,8 @@ def load_model_task():
 
 
 @task
-def evaluate_model_task(model, x_test, y_test):
-    return evaluate_model(model, x_test, y_test)
+def evaluate_model_task(model, x_test, y_test, run_id=None):
+    return evaluate_model(model, x_test, y_test, run_id)
 
 
 @task
@@ -133,19 +133,42 @@ def all_flow():
 
     x_train, x_test, y_train, y_test = prepare_data_task()
 
-    model = train_model_task(x_train, y_train)
+    model, run_id = train_model_task(x_train, y_train)
 
     save_model_task(model)
-    evaluate_model_task(model, x_test, y_test)
-
+    evaluate_model_task(model, x_test, y_test,run_id)
 
 @flow(name="train")
 def train_flow():
     x_train, x_test, y_train, y_test = prepare_data_task()
 
-    model = train_model_task(x_train, y_train)
+    model, run_id = train_model_task(x_train, y_train)
 
     save_model_task(model)
+
+    evaluate_model_task(model, x_test, y_test, run_id)
+
+@flow(name="compare-models")
+def compare_models_flow():
+
+    x_train, x_test, y_train, y_test = prepare_data_task()
+
+    for n_estimators in [50, 100, 200]:
+
+        print(f"\nTraining Random Forest with {n_estimators} trees")
+
+        model, run_id = train_model_task(
+            x_train,
+            y_train,
+            n_estimators,
+        )
+
+        evaluate_model_task(
+            model,
+            x_test,
+            y_test,
+            run_id,
+        )
 
 @flow(name="install")
 def install_flow():
@@ -215,6 +238,9 @@ if __name__ == "__main__":
     
     elif args.flow == "api":
         api_flow()
+ 
+    elif args.flow == "compare":
+        compare_models_flow()
 
     else:
         print("Flow inconnu")

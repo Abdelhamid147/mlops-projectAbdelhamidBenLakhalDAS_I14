@@ -22,3 +22,9 @@ Churn_Modelling.csv
 # Configuration sensible
 .env
 uvicorn.log
+# MLflow
+mlartifacts/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+mlflow.log
